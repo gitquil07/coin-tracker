@@ -63,7 +63,6 @@ const Search = () => {
   const dispatch = useDispatch();
   const { data, loading, error } = useSelector((state) => state?.searchResult);
   const { coins } = data || [];
-  const skipErrorDisplay = error?.name === "AbortError";
 
   const [runSearch, clear] = useMemo(
     () =>
@@ -71,10 +70,14 @@ const Search = () => {
         dispatch(searchOnLoad());
         try {
           const data = await search(term, options);
-          dispatch(searchOnSuccess(data));
+          if (!options.signal?.aborted) {
+            dispatch(searchOnSuccess(data));
+          }
         } catch (error) {
-          dispatch(searchOnError(error));
-          console.error(error);
+          if (!options.signal?.aborted) {
+            dispatch(searchOnError(error));
+            console.error(error);
+          }
         }
       }, 1000),
     [],
@@ -103,7 +106,7 @@ const Search = () => {
       <SearchField defaultValue={term} onChange={setTerm} />
       <div>
         {loading && "Loading..."}
-        {error && !skipErrorDisplay && `Error: ${error}`}
+        {error && `Error: ${error}`}
         {data && (
           <table className="border w-full mt-10">
             <TableHead />
