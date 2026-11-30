@@ -58,8 +58,12 @@ const debounce = (fn, delay) => {
 
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [term, setTerm] = useState(searchParams.get("term"));
+  const term = searchParams.get("term") ?? "";
+
+  console.log("rerender");
+
   const dispatch = useDispatch();
+
   const { data, loading, error } = useSelector((state) => state?.searchResult);
   const { coins } = data || [];
 
@@ -82,14 +86,16 @@ const Search = () => {
     [],
   );
 
+  const termHandler = (term) => {
+    setSearchParams({ term }, { replace: true });
+  };
+
   useEffect(() => {
     const controller = new AbortController();
 
     if (term) {
-      setSearchParams({ term }, { replace: true });
       runSearch(term, { signal: controller.signal });
     } else {
-      setSearchParams({}, { replace: true });
       dispatch(searchCleared());
     }
 
@@ -97,12 +103,12 @@ const Search = () => {
       clear();
       controller.abort();
     };
-  }, [term, runSearch, dispatch, setSearchParams, clear]);
+  }, [term, runSearch, dispatch, clear]);
 
   return (
     <>
       <h1>Search</h1>
-      <SearchField defaultValue={term} onChange={setTerm} />
+      <SearchField defaultValue={term} onChange={termHandler} />
       <div>
         {loading && "Loading..."}
         {error}
