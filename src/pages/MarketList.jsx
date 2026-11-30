@@ -62,7 +62,7 @@ const MarketList = () => {
         const data = await fetchMarkets();
         dispatch(marketListOnSuccess(data));
       } catch (error) {
-        dispatch(marketListOnError(error));
+        dispatch(marketListOnError(error.message));
         console.error(error);
       }
     };

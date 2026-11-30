@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import SearchField from "../components/search-field/SearchField";
 import { search } from "../service/api";
 import {
@@ -59,7 +59,6 @@ const debounce = (fn, delay) => {
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [term, setTerm] = useState(searchParams.get("term"));
-  const navigate = useNavigate();
   const dispatch = useDispatch();
   const { data, loading, error } = useSelector((state) => state?.searchResult);
   const { coins } = data || [];
@@ -75,7 +74,7 @@ const Search = () => {
           }
         } catch (error) {
           if (!options.signal?.aborted) {
-            dispatch(searchOnError(error));
+            dispatch(searchOnError(error.message));
             console.error(error);
           }
         }
@@ -98,7 +97,7 @@ const Search = () => {
       clear();
       controller.abort();
     };
-  }, [term, navigate]);
+  }, [term, runSearch, dispatch, setSearchParams, clear]);
 
   return (
     <>
@@ -106,7 +105,7 @@ const Search = () => {
       <SearchField defaultValue={term} onChange={setTerm} />
       <div>
         {loading && "Loading..."}
-        {error && `Error: ${error}`}
+        {error}
         {data && (
           <table className="border w-full mt-10">
             <TableHead />
