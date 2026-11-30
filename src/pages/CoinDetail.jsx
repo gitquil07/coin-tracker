@@ -16,7 +16,7 @@ const CoinDetail = () => {
       setError(null);
       setData(null);
       try {
-        const data = await fetchCoinInfo(coin?.toLowerCase());
+        const data = await fetchCoinInfo(encodeURIComponent(coin));
         if (!ignore) setData(data);
       } catch (error) {
         if (!ignore) setError(error);

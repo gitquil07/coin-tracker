@@ -25,10 +25,10 @@ const TableHead = () => {
 
 const TableBody = ({ data }) => {
   const tableBodyData = data?.map(
-    ({ market_cap_rank, api_symbol, symbol, name }) => (
-      <tr key={name} className="border relative">
+    ({ market_cap_rank, api_symbol, symbol, name, id }) => (
+      <tr key={id} className="border relative">
         <td className="py-2">
-          <Link className="after:absolute after:inset-0" to={`/coin/${name}`}>
+          <Link className="after:absolute after:inset-0" to={`/coin/${id}`}>
             {name}
           </Link>
         </td>

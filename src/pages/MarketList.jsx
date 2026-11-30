@@ -30,12 +30,12 @@ const TableHead = () => {
 
 const TableBody = ({ data }) => {
   const tableBodyData = data?.map(
-    ({ current_price, market_cap, high_24h, low_24h, symbol, name }) => (
-      <tr key={name} className="border relative">
+    ({ current_price, market_cap, high_24h, low_24h, symbol, name, id }) => (
+      <tr key={id} className="border relative">
         <td className="py-2">
           <Link
             className="after:absolute after:inset-0 after:content"
-            to={`/coin/${name}`}
+            to={`/coin/${id}`}
           >
             {name}
           </Link>
@@ -74,7 +74,7 @@ const MarketList = () => {
       <h1>Market list page</h1>
       <div>
         {loading && "Loading..."}
-        {error && `Error: ${error}`}
+        {error}
         {data && (
           <table className="border w-full mt-10">
             <TableHead />
