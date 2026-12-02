@@ -1,25 +1,19 @@
-import { useState } from "react";
-
 const SearchField = (props) => {
-  const { onChange, defaultValue } = props;
-  const [searchTerm, setSearchTerm] = useState(defaultValue ?? "");
+  const { onChange, value } = props;
 
-  const handleChange = (e) => {
-    const {
-      target: { value },
-    } = e;
-    setSearchTerm(value);
-    onChange(value);
+  const handleSubmit = (e) => {
+    e.preventDefault();
   };
 
   return (
-    <form>
+    <form onSubmit={handleSubmit}>
       <input
-        value={searchTerm}
+        value={value}
         className="border py-2 px-4"
         type="text"
-        placeholder="search"
-        onChange={handleChange}
+        placeholder="Type to search"
+        onChange={(e) => onChange(e.target.value)}
+        aria-label="search field"
       />
     </form>
   );

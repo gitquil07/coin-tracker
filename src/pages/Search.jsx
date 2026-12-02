@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Link, useSearchParams } from "react-router";
 import SearchField from "../components/search-field/SearchField";
@@ -10,7 +10,7 @@ import {
   searchCleared,
 } from "../redux/searchSlice";
 
-const getColumnNames = () => ["Name", "Symbol", "Api Symbol", "Market cap"];
+const getColumnNames = () => ["Name", "Symbol", "Api Symbol", "Rank"];
 
 const TableHead = () => {
   const tableHeadData = getColumnNames().map((name) => (
@@ -50,7 +50,6 @@ const debounce = (fn, delay) => {
       }, delay);
     },
     () => {
-      console.log(timerId);
       clearTimeout(timerId);
     },
   ];
@@ -59,26 +58,29 @@ const debounce = (fn, delay) => {
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const term = searchParams.get("term") ?? "";
-
-  console.log("rerender");
+  const searchTerm = term.trim();
 
   const dispatch = useDispatch();
 
-  const { data, loading, error } = useSelector((state) => state?.searchResult);
-  const { coins } = data || [];
+  const { data, query, loading, error } = useSelector(
+    (state) => state.searchResult,
+  );
+  const coins = data?.coins;
+  const noResults = coins?.length === 0 && term !== "";
+  const showResults = coins?.length > 0;
 
   const [runSearch, clear] = useMemo(
     () =>
       debounce(async (term, options = {}) => {
-        dispatch(searchOnLoad());
+        dispatch(searchOnLoad({ query: term }));
         try {
           const data = await search(term, options);
           if (!options.signal?.aborted) {
-            dispatch(searchOnSuccess(data));
+            dispatch(searchOnSuccess({ data, query: term }));
           }
         } catch (error) {
           if (!options.signal?.aborted) {
-            dispatch(searchOnError(error.message));
+            dispatch(searchOnError({ error: error.message, query: term }));
             console.error(error);
           }
         }
@@ -87,14 +89,15 @@ const Search = () => {
   );
 
   const termHandler = (term) => {
-    setSearchParams({ term }, { replace: true });
+    const param = term.trim() ? { term } : {};
+    setSearchParams(param, { replace: true });
   };
 
   useEffect(() => {
     const controller = new AbortController();
 
-    if (term) {
-      runSearch(term, { signal: controller.signal });
+    if (searchTerm) {
+      runSearch(searchTerm, { signal: controller.signal });
     } else {
       dispatch(searchCleared());
     }
@@ -103,16 +106,17 @@ const Search = () => {
       clear();
       controller.abort();
     };
-  }, [term, runSearch, dispatch, clear]);
+  }, [searchTerm, runSearch, dispatch, clear]);
 
   return (
     <>
       <h1>Search</h1>
-      <SearchField defaultValue={term} onChange={termHandler} />
+      <SearchField value={term} onChange={termHandler} />
       <div>
-        {loading && "Loading..."}
-        {error}
-        {data && (
+        {loading && `Searching...`}
+        {error && `Search for '${query}' failed. ${error}`}
+        {noResults && `No coins found for '${query}'`}
+        {showResults && (
           <table className="border w-full mt-10">
             <TableHead />
             <TableBody data={coins} />
