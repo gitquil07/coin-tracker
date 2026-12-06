@@ -1,7 +1,9 @@
 import { useEffect, useMemo } from "react";
-import { useSelector, useDispatch } from "react-redux";
 import { Link, useSearchParams } from "react-router";
+import { useAppDispatch, useAppSelector } from "../redux/hooks";
+import type { SearchCoin } from "../types/conigecko";
 import SearchField from "../components/search-field/SearchField";
+import { toErrorMessage } from "../utils/errors";
 import { search } from "../service/api";
 import {
   searchOnLoad,
@@ -23,7 +25,11 @@ const TableHead = () => {
   );
 };
 
-const TableBody = ({ data }) => {
+interface TableBodyProps {
+  data: SearchCoin[];
+}
+
+const TableBody = ({ data }: TableBodyProps) => {
   const tableBodyData = data?.map(
     ({ market_cap_rank, api_symbol, symbol, name, id }) => (
       <tr key={id} className="border relative">
@@ -40,10 +46,13 @@ const TableBody = ({ data }) => {
   );
   return <tbody>{tableBodyData}</tbody>;
 };
-const debounce = (fn, delay) => {
-  let timerId;
+const debounce = <Args extends unknown[]>(
+  fn: (...args: Args) => void,
+  delay: number,
+): [(...args: Args) => void, () => void] => {
+  let timerId: ReturnType<typeof setTimeout> | undefined;
   return [
-    (...args) => {
+    (...args: Args) => {
       clearTimeout(timerId);
       timerId = setTimeout(() => {
         fn(...args);
@@ -60,18 +69,18 @@ const Search = () => {
   const term = searchParams.get("term") ?? "";
   const searchTerm = term.trim();
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
-  const { data, query, loading, error } = useSelector(
+  const { data, query, loading, error } = useAppSelector(
     (state) => state.searchResult,
   );
   const coins = data?.coins;
   const noResults = coins?.length === 0 && term !== "";
-  const showResults = coins?.length > 0;
+  const showResults = coins !== undefined && coins.length > 0;
 
   const [runSearch, clear] = useMemo(
     () =>
-      debounce(async (term, options = {}) => {
+      debounce(async (term: string, options: RequestInit = {}) => {
         dispatch(searchOnLoad({ query: term }));
         try {
           const data = await search(term, options);
@@ -80,7 +89,9 @@ const Search = () => {
           }
         } catch (error) {
           if (!options.signal?.aborted) {
-            dispatch(searchOnError({ error: error.message, query: term }));
+            dispatch(
+              searchOnError({ error: toErrorMessage(error), query: term }),
+            );
             console.error(error);
           }
         }
@@ -88,8 +99,8 @@ const Search = () => {
     [],
   );
 
-  const termHandler = (term) => {
-    const param = term.trim() ? { term } : {};
+  const termHandler = (term: string) => {
+    const param: { term?: string } = term.trim() ? { term } : {};
     setSearchParams(param, { replace: true });
   };
 
