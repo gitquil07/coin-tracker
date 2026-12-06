@@ -1,5 +1,7 @@
 import { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../redux/hooks";
+import { toErrorMessage } from "../utils/errors";
+import type { MarketCoin } from "../types/conigecko";
 import { Link } from "react-router";
 import { fetchMarkets } from "../service/api";
 import {
@@ -28,7 +30,11 @@ const TableHead = () => {
   );
 };
 
-const TableBody = ({ data }) => {
+interface TableBodyProps {
+  data: MarketCoin[];
+}
+
+const TableBody = ({ data }: TableBodyProps) => {
   const tableBodyData = data?.map(
     ({ current_price, market_cap, high_24h, low_24h, symbol, name, id }) => (
       <tr key={id} className="border relative">
@@ -52,8 +58,8 @@ const TableBody = ({ data }) => {
 };
 
 const MarketList = () => {
-  const { data, loading, error } = useSelector((state) => state.marketList);
-  const dispatch = useDispatch();
+  const { data, loading, error } = useAppSelector((state) => state.marketList);
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     const getMarkets = async () => {
@@ -62,12 +68,12 @@ const MarketList = () => {
         const data = await fetchMarkets();
         dispatch(marketListOnSuccess(data));
       } catch (error) {
-        dispatch(marketListOnError(error.message));
+        dispatch(marketListOnError(toErrorMessage(error)));
         console.error(error);
       }
     };
     getMarkets();
-  }, []);
+  }, [dispatch]);
 
   return (
     <>
