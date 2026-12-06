@@ -1,7 +1,14 @@
-const SearchField = (props) => {
+import type { SubmitEvent } from "react";
+
+interface SearchFieldProps {
+  value: string;
+  onChange: (value: string) => void;
+}
+
+const SearchField = (props: SearchFieldProps) => {
   const { onChange, value } = props;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
   };
 
